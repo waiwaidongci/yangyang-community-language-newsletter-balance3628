@@ -46,9 +46,13 @@ class MainWorkflowTests(Workbench):
             self.approval()
         self.assertEqual(failure.exception.status, 409)
         self.assertEqual(self.run_step(8)["status"], "no_match")
-        for offset in range(9, 13):
-            self.run_step(offset)
-        restored = self.run_step(13)
+        for index in range(9, len(self.steps)):
+            if self.steps[index]["action"] in {
+                "record-translation-clearance", "balance-newsletter-editions",
+                "open-newsletter-layout", "review-newsletter-layout",
+            }:
+                self.run_step(index)
+        restored = self.run_step(len(self.steps) - 1)
         self.assertEqual(restored["state"], "completed")
         self.assertEqual(restored["option"]["facts"][self.subject], 3)
 

@@ -305,6 +305,122 @@
     }
   },
   {
+    "action": "submit-notice-revision",
+    "data": {
+      "feed": "morning-feed",
+      "notice": "bus-change",
+      "revision": "bus-es-reroute-1",
+      "recorded_at": 1796680060,
+      "deadline": 1796687500,
+      "reroute_stops": [
+        "Plaza Norte",
+        "Mercado Central"
+      ],
+      "editions": [
+        {
+          "language": "es",
+          "words": 42,
+          "cleared": true,
+          "reference": "draft-es-r2"
+        }
+      ]
+    },
+    "expect": {
+      "sequence": 1
+    }
+  },
+  {
+    "action": "submit-notice-revision",
+    "data": {
+      "feed": "morning-feed",
+      "notice": "bus-change",
+      "revision": "bus-es-reroute-2",
+      "recorded_at": 1796680061,
+      "deadline": 1796687560,
+      "reroute_stops": [
+        "Plaza Norte",
+        "Mercado Central",
+        "Parada Sur"
+      ],
+      "editions": [
+        {
+          "language": "es",
+          "words": 44,
+          "cleared": true,
+          "reference": "draft-es-r3"
+        }
+      ]
+    },
+    "expect": {
+      "sequence": 2
+    }
+  },
+  {
+    "action": "submit-notice-revision",
+    "data": {
+      "feed": "morning-feed",
+      "notice": "bus-change",
+      "revision": "bus-es-reroute-3",
+      "recorded_at": 1796680062,
+      "deadline": 1796687620,
+      "reroute_stops": [
+        "Plaza Norte",
+        "Mercado Central",
+        "Parada Sur",
+        "Estacion Este"
+      ],
+      "editions": [
+        {
+          "language": "es",
+          "words": 46,
+          "cleared": true,
+          "reference": "draft-es-r4"
+        }
+      ]
+    },
+    "expect": {
+      "sequence": 3
+    }
+  },
+  {
+    "action": "inspect-notice-revisions",
+    "data": {
+      "feed": "morning-feed",
+      "notice": "bus-change"
+    },
+    "expect": {
+      "notice": "bus-change"
+    }
+  },
+  {
+    "action": "balance-newsletter-editions",
+    "data": {
+      "plan_id": "revised-match",
+      "known_at": 1796680070,
+      "start_at": 1796680600,
+      "end_at": 1796682400,
+      "languages": [
+        "en",
+        "es",
+        "so"
+      ],
+      "space": 80,
+      "required_topics": [
+        "transit",
+        "services"
+      ],
+      "previous_coverage": {
+        "en": 12,
+        "es": 2,
+        "so": 0
+      },
+      "issue": "january-round"
+    },
+    "expect": {
+      "status": "recommendations"
+    }
+  },
+  {
     "action": "review-newsletter-layout",
     "data": {
       "handoff": "fresh-review",

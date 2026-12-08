@@ -2,6 +2,7 @@
 from collections import Counter
 
 from . import feeds, operations, planning
+from . import revisions
 
 
 REQUIRED = ("languages", "space", "required_topics", "previous_coverage", "issue")
@@ -50,17 +51,24 @@ def editions(row, actual, request, release_at):
         return [], "notice_expired_before_issue"
     if actual and actual.state["withdrawn"]:
         return [], "notice_withdrawn"
+    sources = row.get("sources", {})
+    superseded = set(sources.get("superseded_editions", ()))
     eligible = []
     for language in request["languages"]:
         version = row["editions"].get(language)
         if version is None:
+            continue
+        if language in superseded:
+            # The edition stays in the library but cannot be silently reused after
+            # content moved on; planning records the consequence as an omission.
             continue
         cleared = language in actual.state["verified_languages"] if actual else version["cleared"]
         if cleared and version["words"] <= request["space"]:
             eligible.append({"id": row["id"], "language": language, "topic": row["topic"], "words": version["words"],
                              "reference": version["reference"], "priority": row["priority"], "deadline": row["deadline"],
                              "urgent": row["urgent"]})
-    return eligible, None if eligible else "no_verified_edition_fits"
+    return eligible, None if eligible else (
+        "edition_superseded_by_revision" if superseded else "no_verified_edition_fits")
 
 
 def packing(groups, request, release_at):
@@ -103,8 +111,20 @@ def quality(group):
     return -value, tuple((entry["id"], entry["language"]) for entry in chosen)
 
 
+def source_basis(row):
+    """Explain which source each chosen edition was read from."""
+    sources = row.get("sources")
+    if not sources or sources.get("revision") is None:
+        return {"basis": "base_feed", "superseded_editions": []}
+    return {"basis": "incremental_revision", "revision": sources["revision"],
+            "revision_sequence": sources["revision_sequence"],
+            "reroute_stops": sources.get("reroute_stops", []),
+            "superseded_editions": sources.get("superseded_editions", [])}
+
+
 def propose(rows, request, states, start, end, booked):
     groups, omitted = [], {}
+    rows_by_id = {row["id"]: row for row in rows}
     issue_claim = planning.claim(request["issue"], start, end)
     if planning.conflicts([issue_claim], booked):
         return [], {request["issue"]: "issue_already_assigned"}
@@ -123,8 +143,10 @@ def propose(rows, request, states, start, end, booked):
             identity = payload_hash([request["issue"], identity])
         counts = Counter(item["language"] for item in selected)
         ordered = sorted(selected, key=lambda item: (not item["urgent"], item["deadline"], item["id"]))
+        basis = {item["id"]: source_basis(rows_by_id[item["id"]]) for item in selected}
         evidence = {"issue": request["issue"], "language_counts": dict(counts), "words": key[2],
-                    "editions": ordered, "unused_words": request["space"] - key[2]}
+                    "editions": ordered, "unused_words": request["space"] - key[2],
+                    "revision_basis": basis}
         versions = operations.referenced(states, [item["id"] for item in selected])
         choices.append(planning.option(identity, -key[1], [issue_claim], evidence, versions))
     if not choices:
@@ -143,7 +165,8 @@ def translated_stock(db, data):
     active = feeds.active(db)
     states = operations.snapshot(db, known, release)
     summaries = {language: {"ready": 0, "urgent": 0} for language in languages}
-    for row in feeds.rows(db, active["feed"]):
+    live_rows = revisions.materialize(db, active["feed"], feeds.rows(db, active["feed"]))
+    for row in live_rows:
         available, _ = editions(row, states.get(row["id"]), {"languages": languages, "space": 720}, release)
         for entry in available:
             summary = summaries[entry["language"]]

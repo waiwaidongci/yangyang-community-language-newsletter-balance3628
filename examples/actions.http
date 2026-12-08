@@ -130,7 +130,45 @@ Content-Type: application/json
 
 ###
 
-# 4. Expected HTTP 200
+# 4. Expected HTTP 200; replay the same Idempotency-Key to receive the first result again
+POST {{base}}/v1/actions/submit-notice-revision
+Content-Type: application/json
+Idempotency-Key: bus-es-reroute-1
+
+{
+  "feed": "morning-feed",
+  "notice": "bus-change",
+  "revision": "bus-es-reroute-1",
+  "recorded_at": 1796680100,
+  "deadline": 1796687500,
+  "reroute_stops": [
+    "Plaza Norte",
+    "Mercado Central"
+  ],
+  "editions": [
+    {
+      "language": "es",
+      "words": 42,
+      "cleared": true,
+      "reference": "draft-es-r2"
+    }
+  ]
+}
+
+###
+
+# 5. Expected HTTP 200
+POST {{base}}/v1/actions/inspect-notice-revisions
+Content-Type: application/json
+
+{
+  "feed": "morning-feed",
+  "notice": "bus-change"
+}
+
+###
+
+# 6. Expected HTTP 200
 POST {{base}}/v1/actions/balance-newsletter-editions
 Content-Type: application/json
 

@@ -3,7 +3,7 @@ import json
 
 from ..codec import encode, payload_hash
 from ..errors import ServiceError
-from . import feeds, operations
+from . import feeds, operations, revisions
 
 
 COMMON = ("plan_id", "known_at", "start_at", "end_at")
@@ -36,7 +36,7 @@ def conflicts(claims, booked):
 
 def evaluate(db, rules, request, known_at, start, end, bookings):
     active = feeds.active(db)
-    rows = feeds.rows(db, active["feed"])
+    rows = revisions.materialize(db, active["feed"], feeds.rows(db, active["feed"]))
     states = operations.snapshot(db, known_at, start)
     options, omissions = rules.propose(rows, request, states, start, end, bookings)
     identities = set()

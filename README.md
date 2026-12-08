@@ -43,6 +43,7 @@ service/             业务服务包
   snapshot_report.py  备份完整性、摘要与表行数
   domain/           持久化业务状态、约束和计算
     feeds.py           Compile source rows into immutable releases and activate them conditionally.
+    revisions.py       Single-notice incremental revisions overlaid without minting a source release.
     handoffs.py        Turn one live recommendation into a reviewed handoff, booking its claim atomically.
     language_balance.py Balance language coverage, deadlines and available reading space for the next issue.
     operations.py      Track source-independent live facts, including timestamped corrections and removals.

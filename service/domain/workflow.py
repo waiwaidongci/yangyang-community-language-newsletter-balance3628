@@ -1,11 +1,12 @@
 """Bind the online feed, facts, planning and review operations."""
-from . import feeds, handoffs, operations, planning
+from . import feeds, handoffs, operations, planning, revisions
 from . import language_balance as rules
 
 
 def configure(db):
     feeds.configure(db)
     operations.configure(db)
+    revisions.configure(db)
     planning.configure(db)
     handoffs.configure(db)
 
@@ -16,6 +17,10 @@ def stage(db, data):
 
 def submit(db, data):
     return operations.submit(db, data, rules.fact)
+
+
+def revise(db, data):
+    return revisions.submit(db, data)
 
 
 def recommend(db, data):
@@ -34,6 +39,8 @@ ACTIONS = {
     "stage-community-news": stage,
     "publish-newsletter-input": feeds.publish,
     "record-translation-clearance": submit,
+    "submit-notice-revision": revise,
+    "inspect-notice-revisions": revisions.inspect,
     "balance-newsletter-editions": recommend,
     "open-newsletter-layout": handoffs.open_review,
     "review-newsletter-layout": transition,
@@ -51,4 +58,4 @@ ACTIONS = {
     **rules.ACTIONS,
 }
 
-REPLAY_ACTIONS = set()
+REPLAY_ACTIONS = {"submit-notice-revision"}
